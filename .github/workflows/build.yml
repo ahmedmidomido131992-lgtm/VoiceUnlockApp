@@ -1,0 +1,21 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: 'temurin', java-version: '17' }
+      - name: Unzip project and Arabic model
+        run: |
+          unzip -o VoiceUnlockAppV4-Sale-GitHub.zip
+          mkdir -p app/src/main/assets/model-ar
+          curl -L -o model.zip https://alphacephei.com/vosk/models/vosk-model-small-ar-tn-0.1.zip
+          unzip -q model.zip -d /tmp/model
+          cp -r /tmp/model/*/* app/src/main/assets/model-ar/
+      - uses: gradle/actions/setup-gradle@v3
+        with: { gradle-version: '8.7' }
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: VoiceUnlock-APK, path: app/build/outputs/apk/debug/app-debug.apk }
